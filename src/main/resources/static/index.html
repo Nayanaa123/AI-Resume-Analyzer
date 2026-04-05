@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Analyzer</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f4f7fb;
+        }
+
+        /* HEADER */
+        .header {
+            background: #0d6efd;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* CONTAINER FULL WIDTH */
+        .container {
+            width: 95%;
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #084298;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-left: 5px solid #0d6efd;
+            border-radius: 6px;
+        }
+
+        /* LOGIN CENTER */
+        #loginPage {
+            max-width: 400px;
+            margin: 120px auto;
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    AI Resume Analyzer Dashboard
+</div>
+
+<!-- LOGIN -->
+<div class="container" id="loginPage">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="container" id="mainPage" style="display:none;">
+    <h2>Resume Analyzer </h2>
+
+    <input type="text" id="company" placeholder="Target Company Name">
+
+    <select id="role">
+        <option value="">-- Choose a Job Role --</option>
+        <optgroup label="Software & IT">
+            <option value="software_engineer">Software Engineer</option>
+            <option value="java_developer">Java Developer</option>
+            <option value="frontend_developer">Frontend Developer</option>
+            <option value="full_stack_developer">Full Stack Developer</option>
+            <option value="data_analyst">Data Analyst</option>
+        </optgroup>
+        <optgroup label="Operations & BPO">
+            <option value="bpo_voice">BPO - Voice Process</option>
+            <option value="bpo_non_voice">BPO - Non-Voice</option>
+            <option value="customer_support">Customer Success</option>
+        </optgroup>
+        <optgroup label="Other">
+            <option value="digital_marketing">Digital Marketing</option>
+            <option value="hr_recruiter">HR Recruiter</option>
+        </optgroup>
+    </select>
+
+    <textarea id="resumeText" placeholder="OR Paste resume text here..."></textarea>
+
+    <p style="font-size: 12px; color: #666;">Upload PDF/Word File:</p>
+    <input type="file" id="fileUpload" accept=".pdf,.doc,.docx">
+
+    <button onclick="analyze()">Analyze Resume</button>
+
+    <div class="result-box">
+        <h3>Result:</h3>
+        <p id="result">No analysis yet</p>
+    </div>
+</div>
+
+<script>
+function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if(user === "admin" && pass === "123") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("mainPage").style.display = "block";
+    } else {
+        alert("Invalid Login");
+    }
+}
+
+function analyze() {
+    let fileInput = document.getElementById("fileUpload");
+    let resumeText = document.getElementById("resumeText").value;
+    let role = document.getElementById("role").value;
+    let company = document.getElementById("company").value;
+    let resultDisplay = document.getElementById("result");
+
+    if (!role || !company) {
+        alert("Please select a role and enter a company name.");
+        return;
+    }
+
+    resultDisplay.innerHTML = "Analyzing... Please wait...";
+
+    let formData = new FormData();
+    formData.append("role", role);
+    formData.append("company", company);
+
+    if (fileInput.files[0]) {
+        formData.append("file", fileInput.files[0]);
+    } else if (resumeText.trim() !== "") {
+        formData.append("resumeText", resumeText);
+    } else {
+        alert("Please upload a file or paste resume text.");
+        return;
+    }
+
+    fetch("http://localhost:8080/analyze", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.text())
+    .then(data => {
+        resultDisplay.innerHTML = data;
+    })
+    .catch(err => {
+        console.error(err);
+        resultDisplay.innerHTML = "Server error. Check backend.";
+    });
+}
+</script>
+
+</body>
+</html>
